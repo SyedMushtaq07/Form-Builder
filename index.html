@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FormCraft — Builder</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+  <!-- TOP NAV -->
+  <nav class="topnav">
+    <div class="nav-left">
+      <span class="nav-logo">⬡ FormCraft</span>
+    </div>
+    <div class="nav-center">
+      <button class="nav-tab active" data-tab="build">Build</button>
+      <button class="nav-tab" data-tab="preview">Preview</button>
+    </div>
+    <div class="nav-right">
+      <button class="btn-ghost" id="clearBtn">Clear</button>
+      <button class="btn-primary" id="exportBtn">Export JSON</button>
+    </div>
+  </nav>
+
+  <!-- APP -->
+  <div class="app">
+
+    <!-- LEFT: Field palette -->
+    <aside class="palette">
+      <p class="palette-title">Field Types</p>
+
+      <div class="palette-group">
+        <p class="group-label">Basic</p>
+        <div class="field-chip" draggable="true" data-type="text">
+          <span class="chip-icon">Aa</span>
+          <span>Text</span>
+        </div>
+        <div class="field-chip" draggable="true" data-type="email">
+          <span class="chip-icon">@</span>
+          <span>Email</span>
+        </div>
+        <div class="field-chip" draggable="true" data-type="number">
+          <span class="chip-icon">12</span>
+          <span>Number</span>
+        </div>
+        <div class="field-chip" draggable="true" data-type="password">
+          <span class="chip-icon">••</span>
+          <span>Password</span>
+        </div>
+        <div class="field-chip" draggable="true" data-type="textarea">
+          <span class="chip-icon">¶</span>
+          <span>Textarea</span>
+        </div>
+      </div>
+
+      <div class="palette-group">
+        <p class="group-label">Selection</p>
+        <div class="field-chip" draggable="true" data-type="dropdown">
+          <span class="chip-icon">▾</span>
+          <span>Dropdown</span>
+        </div>
+        <div class="field-chip" draggable="true" data-type="radio">
+          <span class="chip-icon">◉</span>
+          <span>Radio</span>
+        </div>
+        <div class="field-chip" draggable="true" data-type="checkbox">
+          <span class="chip-icon">☑</span>
+          <span>Checkbox</span>
+        </div>
+      </div>
+
+      <div class="palette-group">
+        <p class="group-label">Advanced</p>
+        <div class="field-chip" draggable="true" data-type="date">
+          <span class="chip-icon">📅</span>
+          <span>Date</span>
+        </div>
+        <div class="field-chip" draggable="true" data-type="range">
+          <span class="chip-icon">⇔</span>
+          <span>Slider</span>
+        </div>
+        <div class="field-chip" draggable="true" data-type="file">
+          <span class="chip-icon">↑</span>
+          <span>File Upload</span>
+        </div>
+        <div class="field-chip" draggable="true" data-type="divider">
+          <span class="chip-icon">—</span>
+          <span>Divider</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER: Canvas -->
+    <section class="canvas-wrap">
+      <div class="canvas-header">
+        <input class="form-title-input" id="formTitle" value="Untitled Form" spellcheck="false"/>
+        <input class="form-desc-input" id="formDesc" placeholder="Add a description…" spellcheck="false"/>
+      </div>
+
+      <div class="canvas" id="canvas">
+        <div class="canvas-empty" id="canvasEmpty">
+          <div class="empty-icon">⬡</div>
+          <p>Drag fields here to build your form</p>
+          <span>or click a field type on the left</span>
+        </div>
+      </div>
+
+      <div class="canvas-footer" id="canvasFooter" style="display:none">
+        <span id="fieldCount">0 fields</span>
+        <button class="btn-primary sm" id="addSubmit">+ Submit Button</button>
+      </div>
+    </section>
+
+    <!-- RIGHT: Properties panel -->
+    <aside class="props-panel" id="propsPanel">
+      <div class="props-empty" id="propsEmpty">
+        <span class="props-empty-icon">⚙</span>
+        <p>Select a field to edit its properties</p>
+      </div>
+      <div class="props-content hidden" id="propsContent">
+        <p class="props-title">Field Properties</p>
+
+        <div class="prop-group">
+          <label class="prop-label">Label</label>
+          <input class="prop-input" id="propLabel" type="text" placeholder="Field label"/>
+        </div>
+
+        <div class="prop-group">
+          <label class="prop-label">Placeholder</label>
+          <input class="prop-input" id="propPlaceholder" type="text" placeholder="Hint text…"/>
+        </div>
+
+        <div class="prop-group prop-row">
+          <label class="prop-label">Required</label>
+          <label class="toggle">
+            <input type="checkbox" id="propRequired"/>
+            <span class="toggle-track"></span>
+          </label>
+        </div>
+
+        <div class="prop-group" id="optionsGroup" style="display:none">
+          <label class="prop-label">Options <span style="color:var(--muted);font-weight:400">(one per line)</span></label>
+          <textarea class="prop-textarea" id="propOptions" rows="5" placeholder="Option 1&#10;Option 2&#10;Option 3"></textarea>
+        </div>
+
+        <div class="prop-group" id="minMaxGroup" style="display:none">
+          <label class="prop-label">Min / Max</label>
+          <div style="display:flex;gap:8px">
+            <input class="prop-input" id="propMin" type="number" placeholder="Min" style="flex:1"/>
+            <input class="prop-input" id="propMax" type="number" placeholder="Max" style="flex:1"/>
+          </div>
+        </div>
+
+        <div class="prop-group">
+          <label class="prop-label">Width</label>
+          <div class="width-options">
+            <button class="width-btn active" data-width="full">Full</button>
+            <button class="width-btn" data-width="half">Half</button>
+            <button class="width-btn" data-width="third">1/3</button>
+          </div>
+        </div>
+
+        <button class="btn-danger" id="deleteFieldBtn">🗑 Delete Field</button>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- PREVIEW MODAL -->
+  <div class="preview-modal hidden" id="previewModal">
+    <div class="preview-box">
+      <div class="preview-header">
+        <h2 id="previewTitle">Form Preview</h2>
+        <button class="modal-close" id="closePreview">✕</button>
+      </div>
+      <div class="preview-body" id="previewBody"></div>
+    </div>
+  </div>
+
+  <!-- EXPORT MODAL -->
+  <div class="preview-modal hidden" id="exportModal">
+    <div class="preview-box">
+      <div class="preview-header">
+        <h2>Export JSON</h2>
+        <button class="modal-close" id="closeExport">✕</button>
+      </div>
+      <pre class="json-output" id="jsonOutput"></pre>
+      <button class="btn-primary" style="margin:16px" id="copyJson">Copy to Clipboard</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
